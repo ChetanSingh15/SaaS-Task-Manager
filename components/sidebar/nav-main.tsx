@@ -37,20 +37,20 @@ export const NavMain = () => {
     },
   ];
     return <>
-        <SidebarGroup>
-            <SidebarGroupLabel>
+        <SidebarGroup className="group-data-[collapsible=icon]:px-0">
+            <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
                 Menu
             </SidebarGroupLabel>
-            <SidebarMenu className="space-y-3">
+            <SidebarMenu>
                 {
                     items.map(el => (
-                        <SidebarMenuItem key={el.label}>
+                        <SidebarMenuItem key={el.label} className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
                             <SidebarMenuButton asChild tooltip={el.label}
-                            className="px-2 py-1.5"
+                            className="group-data-[collapsible=icon]:justify-center"
                             >
-                                <Link href={el.href} onClick={() => setOpenMobile(false)}>
-                                    <el.icon className="mr-2 h-4 w-4"/>
-                                    {el.label}
+                                <Link href={el.href} aria-label={el.label} onClick={() => setOpenMobile(false)}>
+                                    <el.icon />
+                                    <span className="group-data-[collapsible=icon]:hidden">{el.label}</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>

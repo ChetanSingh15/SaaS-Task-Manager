@@ -1,8 +1,8 @@
 import { db } from "@/lib/db";
-import { userRequired } from "../user/is-User-Authenticated";
+import { requireProjectAccess } from "@/lib/project-access";
 
 export const getProjectById = async (projectId: string) => {
-  await userRequired();
+  await requireProjectAccess(projectId);
 
   const tasks = await db.task.findMany({
     where: {

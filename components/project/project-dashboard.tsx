@@ -1,9 +1,9 @@
-import { Activity, Task } from "@/lib/generated/prisma";
+import { Task } from "@/lib/generated/prisma";
 import { CommentProps, ProjectProps } from "@/utils/types"
 import { ProjectHeader } from "./project-header";
 import { Card } from "../ui/card";
 import { TaskDistributionChart } from "./task-distribution-chart";
-import { ActivityFeed } from "./activity-feed";
+import { ActivityFeed, Activity } from "./activity-feed";
 import { CommentList } from "./comment-list";
 import { CircleProgress } from "./circle-progress";
 
@@ -18,7 +18,6 @@ interface ProjectDashboardProps {
         items: Task[];
     };
     activities: Activity[];
-    totalWorkspaceMembers: number;
     comments: CommentProps[];
 }
 
@@ -26,18 +25,17 @@ export const ProjectDashboard = ({
     project,
     tasks,
     activities,
-    totalWorkspaceMembers,
     comments
 }: ProjectDashboardProps) => {
     return <>
-        <div className="flex flex-col gap-6 px-2 md:px-4 2xl:px-6 py-0">
+        <div className="flex flex-col gap-6">
             <ProjectHeader project={project as unknown as ProjectProps} />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                 <Card className="pt-2 pb-2">
                     <CircleProgress
                         title="Task Completed"
-                        value={(tasks.completed / tasks.total) * 100}
+                        value={tasks.total ? (tasks.completed / tasks.total) * 100 : 0}
                         subTitle={`${tasks.completed}/${tasks.total} tasks`}
                         variant="success"
                     />
@@ -45,7 +43,7 @@ export const ProjectDashboard = ({
                 <Card className="pt-2 pb-2">
                     <CircleProgress
                         title="Inprogress"
-                        value={(tasks.inProgress / tasks.total) * 100}
+                        value={tasks.total ? (tasks.inProgress / tasks.total) * 100 : 0}
                         subTitle={`${tasks.inProgress} tasks ongoing`}
                         variant="inProgress"
                     />
@@ -53,7 +51,7 @@ export const ProjectDashboard = ({
                 <Card className="pt-2 pb-2">
                     <CircleProgress
                         title="Overdue"
-                        value={(tasks.overdue / tasks.total) * 100}
+                        value={tasks.total ? (tasks.overdue / tasks.total) * 100 : 0}
                         subTitle={`${tasks.overdue} overdue tasks`}
                         variant="warning"
                     />
@@ -72,11 +70,11 @@ export const ProjectDashboard = ({
                 <TaskDistributionChart tasks={tasks} />
                 <Card className="p-2">
                     <h3 className="text-lg font-semibold mb-2 mx-2">Recent Activities</h3>
-                    <ActivityFeed activities={activities.slice(0, 5) as any} />
+                    <ActivityFeed activities={activities.slice(0, 5)} />
                 </Card>
                 <Card className="p-2">
                     <h3 className="text-lg font-semibold mb-2 mx-2">Recent Comments</h3>
-                    <CommentList comments={comments.slice(0, 5) as any} />
+                    <CommentList comments={comments.slice(0, 5)} />
                 </Card>
             </div>
         </div>

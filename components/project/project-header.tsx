@@ -1,8 +1,9 @@
 import { ProjectProps } from "@/utils/types";
 import { ProjectAvatar } from "./project-avatar";
 import { CreateTaskDialog } from "../task/create-task-dialog";
-import { Card, CardContent } from "../ui/card";
+import { Card } from "../ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { DeleteResourceButton } from "../delete-resource-button";
 
 export const ProjectHeader = ({project}: {project: ProjectProps}) => {
     return <div className="space-y-4">
@@ -22,6 +23,7 @@ export const ProjectHeader = ({project}: {project: ProjectProps}) => {
             </div>
             <div className="flex justify-end mt-3 md:mt-0 gap-3 ">
                 <CreateTaskDialog project={project}/> 
+                <DeleteResourceButton type="project" id={project.id} returnTo={`/workspace/${project.workspaceId}`} />
             </div>
         </div>
         <Card className="p-4">

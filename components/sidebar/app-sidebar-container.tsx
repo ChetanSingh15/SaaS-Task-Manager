@@ -1,8 +1,7 @@
-import { getWorkspaceProjectsBYWorkspaceId } from "@/app/data/project/get-workspace-projects";
-import { getuserById } from "@/app/data/user/get-user";
+import { getVisibleWorkspaceProjects, getWorkspaceProjectMembers } from "@/app/data/project/get-workspace-projects";
+import { notFound } from "next/navigation";
 import { $Enums, User } from "@/lib/generated/prisma";
 import { AppSidebar } from "./app-sidebar";
-import { ProjectProps, WorkspaceMembersProps } from "@/utils/types";
 
 export interface AppSidebarDataProps extends User {
   workspaces: {
@@ -19,13 +18,16 @@ export interface AppSidebarDataProps extends User {
 }
 
 export const AppSidebarContainer = async ({data,workspaceId}:{data: AppSidebarDataProps, workspaceId: string}) => {
-    const {projects,workspaceMembers} = await getWorkspaceProjectsBYWorkspaceId(workspaceId);
-    const user = await getuserById();
+    const membership = data.workspaces.find(member => member.workspaceId === workspaceId);
+    if (!membership) notFound();
+    const [projects, workspaceMembers] = await Promise.all([
+      getVisibleWorkspaceProjects(membership),
+      getWorkspaceProjectMembers(workspaceId),
+    ]);
 
     return <AppSidebar
     data={data}
-    projects={projects as unknown as ProjectProps[]}
-    workspaceMembers = {workspaceMembers as unknown as WorkspaceMembersProps[]}
-    user = {user as User} 
+    projects={projects}
+    workspaceMembers={workspaceMembers}
     />
 }

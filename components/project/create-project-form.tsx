@@ -2,15 +2,14 @@
 
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { projectSchema } from "@/lib/schema";
-import { WorkspaceMembersProps } from "@/utils/types"
+import type { WorkspaceMembersProps } from "@/utils/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Plus } from "lucide-react";
-import { Card } from "../ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
@@ -21,12 +20,16 @@ import { useRouter } from "next/navigation";
 
 interface Props {
     workspaceMembers: WorkspaceMembersProps[];
+    currentUserId: string;
+    triggerLabel?: string;
 }
 
 export type ProjectDataType = z.infer<typeof projectSchema>
 
-export const CreateProjectForm = ({ workspaceMembers }: Props) => {
+export const CreateProjectForm = ({ workspaceMembers, currentUserId, triggerLabel }: Props) => {
     const workspaceId = useWorkspaceId();
+    const [open, setOpen] = useState(false)
+    const selectableMembers = workspaceMembers.filter(member => member.acessLevel !== "OWNER" && member.userId !== currentUserId)
     const [pending, setPending] = useState(false)
     const router = useRouter()
     const form = useForm<ProjectDataType>({
@@ -45,6 +48,7 @@ export const CreateProjectForm = ({ workspaceMembers }: Props) => {
 
             await createNewProject(data)
             form.reset();
+            setOpen(false);
             toast.success("Project created successfully");
             router.refresh()
         } catch (error) {
@@ -56,14 +60,20 @@ export const CreateProjectForm = ({ workspaceMembers }: Props) => {
         }
      }
     return <>
-        <Dialog>
+        <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="icon" className="size-5">
+                <Button
+                    size={triggerLabel ? "sm" : "icon"}
+                    variant={triggerLabel ? "default" : "ghost"}
+                    className={triggerLabel ? undefined : "size-8 shrink-0"}
+                    aria-label="Create project"
+                    title="Create project"
+                >
                     <Plus />
+                    {triggerLabel}
                 </Button>
             </DialogTrigger>
-            <DialogContent>
-                <Card className="w-full max-w-md">
+            <DialogContent className="max-h-[90dvh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Create New Project</DialogTitle>
                     </DialogHeader>
@@ -110,11 +120,11 @@ export const CreateProjectForm = ({ workspaceMembers }: Props) => {
                                                 Project Access
                                             </FormLabel>
                                             <FormDescription className="text-xs text-muted-foreground mb-4">
-                                                select which workspace members should have access to this project
+                                                Workspace owners and the project creator have access automatically.
                                             </FormDescription>
                                             <div>
                                                 {
-                                                    workspaceMembers?.map((member) => (
+                                                    selectableMembers.map((member) => (
                                                         <div key={member?.userId} className="flex items-center space-x-2">
                                                             <Checkbox
                                                                 id={member.userId}
@@ -137,8 +147,7 @@ export const CreateProjectForm = ({ workspaceMembers }: Props) => {
                                                             />
 
                                                             <label htmlFor={member.userId} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 capitalize cursor-pointer" >
-                                                                {member.user.name}(
-                                                                {member.acessLevel.toLocaleLowerCase()})
+                                                                {member.user.name} ({member.acessLevel.toLowerCase()})
                                                             </label>
                                                         </div>
                                                     ))
@@ -150,7 +159,7 @@ export const CreateProjectForm = ({ workspaceMembers }: Props) => {
                             </div>
 
                             <div className='flex flex-row items-center gap-4'>
-                                <Button type="button" variant={"outline"} disabled={pending}>
+                                <Button type="button" variant={"outline"} disabled={pending} onClick={() => setOpen(false)}>
                                     Cancel
                                 </Button>
                                 <Button type="submit" disabled={pending} className="w-full">
@@ -159,7 +168,6 @@ export const CreateProjectForm = ({ workspaceMembers }: Props) => {
                             </div>
                         </form>
                     </Form>
-                </Card>
             </DialogContent>
         </Dialog>
     </>

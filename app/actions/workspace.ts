@@ -9,9 +9,8 @@ import { redirect } from "next/navigation";
 import { AccessLevel } from "@/lib/generated/prisma";
 
 export const createNewWorkspace = async (data: createWorkspaceDataType) => {
+    const {user} = await userRequired();
     try {
-        const {user} = await userRequired()
-
         const validateData = workspaceSchema.parse(data)
 
         const res  = await db.workspace.create({
@@ -55,8 +54,8 @@ export const updateWorkspace = async (
     },
   });
 
-  if (!isUserAMember) {
-    throw new Error("You are not a member of this workspace.");
+  if (isUserAMember?.acessLevel !== AccessLevel.OWNER) {
+    throw new Error("Only the owner can update workspace settings.");
   }
 
   await db.workspace.update({
@@ -82,8 +81,8 @@ export const resetWorkspaceInviteCode = async (workspaceId: string) => {
     },
   });
 
-  if (!isUserAMember) {
-    throw new Error("You are not a member of this workspace.");
+  if (isUserAMember?.acessLevel !== AccessLevel.OWNER) {
+    throw new Error("Only the owner can reset the invite code.");
   }
 
   await db.workspace.update({

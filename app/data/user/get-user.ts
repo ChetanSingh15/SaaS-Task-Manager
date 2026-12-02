@@ -2,9 +2,8 @@ import { db } from "@/lib/db";
 import { userRequired } from "./is-User-Authenticated"
 
 export const getuserById = async () => {
+    const {user} = await userRequired();
     try {
-        const {user} =  await userRequired();
-
         const data = await db.user.findUnique({
             where: {id: user?.id}
         })

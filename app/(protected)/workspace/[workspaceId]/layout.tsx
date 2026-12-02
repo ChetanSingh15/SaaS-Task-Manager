@@ -1,9 +1,9 @@
 
 import { getUserWorkspaces } from '@/app/data/workspace/get-user-workspaces';
 import { Navbar } from '@/components/navbar';
-import { AppSidebarContainer } from '@/components/sidebar/app-sidebar-container';
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { redirect } from 'next/navigation';
+import { AppSidebarContainer, AppSidebarDataProps } from '@/components/sidebar/app-sidebar-container';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { notFound, redirect } from 'next/navigation';
 import React from 'react'
 
 interface Props {
@@ -17,30 +17,30 @@ const WorkspaceIdLayout = async ({children,params}: Props) => {
     const {workspaceId} = await params;
     
 
-    if(data?.onboardingCompleted && !data?.workspaces){
+    if(data?.onboardingCompleted && data.workspaces.length === 0){
         redirect("/create-workspace");
     }else if(!data?.onboardingCompleted) {
         redirect("/onboarding");
     }
-  return <SidebarProvider>
-    <div className='w-full flex bg-background h-screen'>
-        <AppSidebarContainer data = {data as any} workspaceId = {workspaceId} />
-        <main className='w-full overflow-y-auto min-h-screen'>
-            <div className='flex items-start'>
-                <SidebarTrigger className='pt-3'/>
+    const workspace = data.workspaces.find(membership => membership.workspaceId === workspaceId);
+    if (!workspace) notFound();
+
+    return (
+        <SidebarProvider className="h-svh bg-background">
+            <AppSidebarContainer data={data as unknown as AppSidebarDataProps} workspaceId={workspaceId} />
+            <div className="flex min-w-0 flex-1 flex-col">
                 <Navbar
-                id = {data?.id} 
-                name = {data?.name as string}
-                email = {data?.email as string} 
-                image = {data?.image as string} 
+                    workspaceName={workspace.workspace.name}
+                    name={data.name}
+                    email={data.email}
+                    image={data.image}
                 />
+                <main className="min-h-0 flex-1 overflow-auto px-4 py-5 md:px-6">
+                    {children}
+                </main>
             </div>
-            <div className='p-0 md:p-4 pt-2'>
-                {children}
-            </div>
-        </main>
-    </div>
-  </SidebarProvider>
+        </SidebarProvider>
+    );
 }
 
 export default WorkspaceIdLayout

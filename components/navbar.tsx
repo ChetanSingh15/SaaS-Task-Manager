@@ -5,34 +5,35 @@ import { Button } from "./ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Separator } from "./ui/separator";
 import { ModeToggle } from "./theme-toggle";
+import { SidebarTrigger } from "./ui/sidebar";
 
 interface Props {
-  id: string;
+  workspaceName: string;
   name: string;
   email: string;
-  image: string;
+  image: string | null;
 }
-export const Navbar = ({ id, email, name, image }: Props) => {
+export const Navbar = ({ workspaceName, email, name, image }: Props) => {
   return (
-    <nav className="w-full flex items-center justify-between p-4">
-      <div>
-        <h1 className="text-2xl font-bold">Home</h1>
-        <span className="text-sm text-muted-foreground">
-          Manage all your task in one place.
-        </span>
+    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b px-4 md:px-6">
+      <div className="flex min-w-0 items-center gap-3">
+        <SidebarTrigger className="size-10 border" />
+        <span className="truncate text-sm font-semibold" title={workspaceName}>{workspaceName}</span>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button variant={"ghost"}>
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <Button variant="ghost" size="icon" aria-label="Notifications">
           <Bell />
         </Button>
         <ModeToggle />
         <Popover>
           <PopoverTrigger asChild>
-            <ProfileAvatar url={image || undefined} name={name} />
+            <Button variant="ghost" size="icon" aria-label="Account menu">
+              <ProfileAvatar url={image ?? undefined} name={name} className="mx-0" />
+            </Button>
           </PopoverTrigger>
 
-          <PopoverContent className="flex flex-col items-center gap-3">
+          <PopoverContent align="end" className="flex flex-col items-center gap-3">
             <div className="mb-4 w-full flex flex-col items-center justify-between">
               <ProfileAvatar url={image || undefined} name={name} />
               <h2 className="text-lg font-semibold">{name}</h2>
@@ -45,6 +46,6 @@ export const Navbar = ({ id, email, name, image }: Props) => {
           </PopoverContent>
         </Popover>
       </div>
-    </nav>
+    </header>
   );
 };

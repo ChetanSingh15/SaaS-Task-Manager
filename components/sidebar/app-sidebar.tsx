@@ -1,11 +1,9 @@
-import { ProjectProps, WorkspaceMembersProps } from "@/utils/types";
+import type { Project } from "@/lib/generated/prisma";
+import type { WorkspaceMembersProps } from "@/utils/types";
 import { AppSidebarDataProps } from "./app-sidebar-container"
-import { User } from "@/lib/generated/prisma";
 import { Sidebar, SidebarContent, SidebarGroupLabel, SidebarHeader } from "../ui/sidebar";
 import { Avatar, AvatarImage } from "../ui/avatar";
-import { Button } from "../ui/button";
-import Link from "next/link";
-import { Plus } from "lucide-react";
+import { CreateWorkspaceLink } from "./create-workspace-link";
 import { WorkspaceSelector } from "./workspace-selector";
 import { NavMain } from "./nav-main";
 import { NavProjects } from "./nav-project-list";
@@ -15,44 +13,40 @@ export const AppSidebar = async (
     {data,
     projects,
     workspaceMembers,
-    user}: {
+    }: {
     data: AppSidebarDataProps;
-    projects: ProjectProps[];
+    projects: Pick<Project, "id" | "name" | "workspaceId">[];
     workspaceMembers: WorkspaceMembersProps[];
-    user: User;
     }
 ) => {
     return <>
         <Sidebar collapsible="icon">
-            <SidebarHeader className="bg-background">
-                <div className="flex items-center">
-                    <Avatar>
-                        <AvatarImage src={"/wrench.svg"} />
+            <SidebarHeader className="gap-0 overflow-hidden p-0">
+                <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+                    <Avatar className="size-8">
+                        <AvatarImage src="/wrench.svg" alt="" />
                     </Avatar>
-                    <SidebarGroupLabel>
-                        <span className="text-xl font-bold">NoviceTM</span>
-                    </SidebarGroupLabel>
+                    <span className="truncate text-lg font-semibold group-data-[collapsible=icon]:sr-only">NoviceTM</span>
                 </div>
 
-                <div className="flex justify-between mb-0">
-                    <SidebarGroupLabel className="mb-2 text-sm font-semibold text-muted-foreground uppercase">
-                        Workspace
-                    </SidebarGroupLabel>
+                <div className="space-y-1 p-2 group-data-[collapsible=icon]:px-0">
+                    <div className="flex items-center justify-between group-data-[collapsible=icon]:justify-center">
+                        <SidebarGroupLabel className="font-semibold uppercase group-data-[collapsible=icon]:hidden">
+                            Workspace
+                        </SidebarGroupLabel>
 
-                    <Button asChild size={"icon"} className="size-5">
-                        <Link href={"/create-workspace"}>
-                        <Plus/>
-                        </Link>
-                    </Button>
+                        <CreateWorkspaceLink />
+                    </div>
+                    <WorkspaceSelector workspaces={data.workspaces} />
                 </div>
-                <WorkspaceSelector workspaces={data.workspaces} />
             </SidebarHeader>
             
             <SidebarContent>
                 <NavMain />
                 <NavProjects
                 projects={projects} 
-                workspaceMembers={workspaceMembers} 
+                workspaceMembers={workspaceMembers}
+                currentUserId={data.id}
                 />
             </SidebarContent>
         </Sidebar>

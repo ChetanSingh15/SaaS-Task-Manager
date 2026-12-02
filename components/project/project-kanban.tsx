@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { taskStatusVariant } from "@/utils";
 import { Separator } from "../ui/separator";
-import { DessertIcon } from "lucide-react";
+import { toast } from "sonner";
 import { updateTaskPosition } from "@/app/actions/task";
 import { $Enums, TaskStatus } from "@/lib/generated/prisma";
 import { Column, ProjectTaskProps } from "@/utils/types";
@@ -27,8 +27,6 @@ export const ProjectKanban = ({
   initialTasks: ProjectTaskProps[];
 }) => {
   const router = useRouter();
-
-  if (initialTasks.length === 0) return null;
 
   const [columns, setColumns] = useState<Column[]>([]);
 
@@ -52,7 +50,7 @@ export const ProjectKanban = ({
 
       if (!destination) return;
 
-      const newColumns = [...columns];
+      const newColumns = columns.map(column => ({ ...column, tasks: [...column.tasks] }));
 
       const sourceColumn = newColumns.find(
         (col) => col.id === source.droppableId
@@ -78,9 +76,13 @@ export const ProjectKanban = ({
           destinationTasks[destinationTasks.length - 1].position + 1000;
       } else {
         newPosition =
-          (destinationTasks[destination.index - 1].position +
+          Math.floor((destinationTasks[destination.index - 1].position +
             destinationTasks[destination.index].position) /
-          2;
+          2);
+        if (newPosition <= destinationTasks[destination.index - 1].position) {
+          toast.error("There is no space between these tasks. Please move it elsewhere.");
+          return;
+        }
       }
 
       const updatedTask = {
@@ -103,9 +105,11 @@ export const ProjectKanban = ({
         router.refresh();
       } catch (error) {
         console.log(error);
+        toast.error("Could not move task");
+        setColumns(columns);
       }
     },
-    [columns]
+    [columns, router]
   );
 
   return (
@@ -145,13 +149,13 @@ export const ProjectKanban = ({
                     >
                       {(provided) => (
                         <ProjectCard
-                          ref={provided.innerRef}
                           provided={provided}
                           task={task}
                         />
                       )}
                     </Draggable>
                   ))}
+                  {provided.placeholder}
                 </div>
               )}
             </Droppable>

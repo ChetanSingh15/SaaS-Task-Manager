@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { Subtitles } from "lucide-react";
 import { Progress } from "../ui/progress";
 
 type VariantType = "default" | "success" | "warning" | "inProgress";

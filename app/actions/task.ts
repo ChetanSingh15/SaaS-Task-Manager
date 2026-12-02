@@ -3,38 +3,24 @@
 import { TaskFormValues } from "@/components/task/create-task-dialog";
 import { taskFormSchema } from "@/lib/schema";
 import { db } from "@/lib/db";
-import { userRequired } from "../data/user/is-User-Authenticated";
 import { TaskStatus } from "@/lib/generated/prisma";
+import { requireProjectAccess } from "@/lib/project-access";
+import { revalidatePath } from "next/cache";
 
 export const createNewTask = async (
   data: TaskFormValues,
   projectId: string,
   workspaceId: string
 ) => {
-  const { user } = await userRequired();
+  const { user } = await requireProjectAccess(projectId, workspaceId, true);
 
   const validatedData = taskFormSchema.parse(data);
-
-  const isUserMember = await db.workspaceMember.findUnique({
-    where: {
-      userId_workspaceId: {
-        userId: user?.id as string,
-        workspaceId,
-      },
-    },
-  });
-
-  if (!isUserMember) {
-    throw new Error("Unauthorized to create task in this workspace.");
+  if (validatedData.assigneeId) {
+    const assignee = await db.workspaceMember.findUnique({ where: { userId_workspaceId: { userId: validatedData.assigneeId, workspaceId } }, include: { projectAccess: { where: { projectId, hasAccess: true } } } });
+    if (!assignee || (assignee.acessLevel !== "OWNER" && !assignee.projectAccess.length)) throw new Error("Invalid assignee");
   }
 
-  const tasks = await db.task.findMany({
-    where: { projectId },
-  });
-
-  const lastTask = tasks
-    ?.filter((task) => task.status === data.status)
-    .sort((a, b) => (b.position = a.position))[0];
+  const lastTask = await db.task.findFirst({ where: { projectId, status: validatedData.status }, orderBy: { position: "desc" } });
 
   const position = lastTask ? lastTask.position + 1000 : 1000;
 
@@ -45,7 +31,7 @@ export const createNewTask = async (
       startDate: new Date(validatedData.startDate),
       dueDate: new Date(validatedData.dueDate),
       projectId,
-      assignedId : validatedData.assigneeId,
+      assignedId : validatedData.assigneeId || null,
       status: validatedData.status,
       priority: validatedData.priority,
       position,
@@ -81,7 +67,10 @@ export const updateTaskPosition = async (
   newPosition: number,
   status: TaskStatus
 ) => {
-  await userRequired();
+  const existing = await db.task.findUnique({ where: { id: taskId }, select: { projectId: true } });
+  if (!existing) throw new Error("Task not found");
+  await requireProjectAccess(existing.projectId, undefined, true);
+  if (!Number.isInteger(newPosition) || !Object.values(TaskStatus).includes(status)) throw new Error("Invalid position or status");
 
   const task = await db.task.update({
     where: { id: taskId },
@@ -97,44 +86,22 @@ export const updateTask = async (
   projectId: string,
   workspaceId: string
 ) => {
-  const { user } = await userRequired();
+  const { user } = await requireProjectAccess(projectId, workspaceId, true);
 
   const validatedData = taskFormSchema.parse(data);
-
-  const isUserMember = await db.workspaceMember.findUnique({
-    where: {
-      userId_workspaceId: {
-        userId: user?.id as string,
-        workspaceId,
-      },
-    },
-  });
-
-  if (!isUserMember) {
-    throw new Error("Unauthorized to create task in this workspace.");
+  if (validatedData.assigneeId) {
+    const assignee = await db.workspaceMember.findUnique({ where: { userId_workspaceId: { userId: validatedData.assigneeId, workspaceId } }, include: { projectAccess: { where: { projectId, hasAccess: true } } } });
+    if (!assignee || (assignee.acessLevel !== "OWNER" && !assignee.projectAccess.length)) throw new Error("Invalid assignee");
   }
 
-  const projectAccess = await db.projectAccess.findUnique({
-    where: {
-      workspaceMemberId_projectId: {
-        workspaceMemberId: isUserMember.id,
-        projectId,
-      },
-    },
-  });
-
-  if (!projectAccess) {
-    throw new Error("You do not have access to this project");
-  }
-
-  const task = await db.task.update({
-    where: { id: taskId },
+  await db.task.update({
+    where: { id: taskId, projectId },
     data: {
       title: validatedData.title,
       description: validatedData.description,
       startDate: new Date(validatedData.startDate),
       dueDate: new Date(validatedData.dueDate),
-      assignedId : validatedData.assigneeId,
+      assignedId : validatedData.assigneeId || null,
       status: validatedData.status,
       priority: validatedData.priority,
     },
@@ -142,12 +109,21 @@ export const updateTask = async (
 
   await db.activity.create({
     data: {
-      type: "TASK_CREATED",
+      type: "TASK_UPDATED",
       description: `updated task "${validatedData.title}"`,
       projectId,
       userId: user?.id as string,
     },
   });
 
+  return { success: true };
+};
+
+export const deleteTask = async (taskId: string) => {
+  const task = await db.task.findUnique({ where: { id: taskId }, select: { id: true, projectId: true } });
+  if (!task) throw new Error("Task not found");
+  const { project } = await requireProjectAccess(task.projectId, undefined, true);
+  await db.task.delete({ where: { id: taskId, projectId: project.id } });
+  revalidatePath(`/workspace/${project.workspaceId}/projects/${project.id}`);
   return { success: true };
 };

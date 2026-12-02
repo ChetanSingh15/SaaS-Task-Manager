@@ -1,6 +1,5 @@
 
 import { getTaskById } from "@/app/data/task/get-task-by-id";
-import { userRequired } from "@/app/data/user/is-User-Authenticated";
 import { TaskComment } from "@/components/task/task-comment";
 import { TaskDetails } from "@/components/task/task-details";
 import { redirect } from "next/navigation";
@@ -15,8 +14,6 @@ interface PageProps {
 }
 
 const TaskIdPage = async ({ params }: PageProps) => {
-  await userRequired();
-
   const { taskId, workspaceId, projectId } = await params;
 
   const { task, comments } = await getTaskById(taskId, workspaceId, projectId);
@@ -24,13 +21,13 @@ const TaskIdPage = async ({ params }: PageProps) => {
   if (!task) redirect("/not-found");
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 md:px-6 pb-6">
-      <div className="flex-1">
-        <TaskDetails task={task as any} />
+    <div className="flex flex-col gap-6 pb-6 lg:flex-row">
+      <div className="min-w-0 flex-1">
+        <TaskDetails task={task as unknown as React.ComponentProps<typeof TaskDetails>["task"]} />
       </div>
 
       <div className="w-full lg:w-[400px]">
-        <TaskComment taskId={taskId} comments={comments as any} />
+        <TaskComment comments={comments} />
       </div>
     </div>
   );

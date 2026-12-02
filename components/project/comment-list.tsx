@@ -3,7 +3,7 @@ import { ProfileAvatar } from "../profile-avatar";
 import { Comment } from "@/lib/generated/prisma";
 
 export interface CommentProps extends Comment {
-  user: { id: string; name: string; image: string };
+  user: { id: string; name: string; image: string | null };
 }
 export const CommentList = ({ comments }: { comments: CommentProps[] }) => {
   return (

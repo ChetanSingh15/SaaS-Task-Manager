@@ -8,17 +8,17 @@ import { format } from "date-fns";
 import Image from "next/image";
 import { File, Task, User } from "@/lib/generated/prisma";
 import { EditTaskDialog } from "./edit-task-dialog";
+import { DeleteResourceButton } from "../delete-resource-button";
 
 
 interface TaskProps {
   task: Task & {
-    assignedTo: User;
+    assignedTo: User | null;
     project: ProjectProps;
     attachments: File[];
   };
 }
 export const TaskDetails = ({ task }: TaskProps) => {
-    console.log("attachment file:", task.attachments);
   return (
     <Card>
       <CardHeader className="flex flex-col md:flex-row justify-between">
@@ -38,14 +38,12 @@ export const TaskDetails = ({ task }: TaskProps) => {
             task={task}
             project={task.project}
           />
+          <DeleteResourceButton type="task" id={task.id} returnTo={`/workspace/${task.project.workspaceId}/projects/${task.project.id}`} />
 
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Assigned To:</span>
-            <ProfileAvatar
-              url={task.assignedTo.image || undefined}
-              name={task.assignedTo.name}
-            />
-            <span className="text-sm font-medium">{task.assignedTo.name}</span>
+            {task.assignedTo ? <><ProfileAvatar url={task.assignedTo.image || undefined} name={task.assignedTo.name} />
+            <span className="text-sm font-medium">{task.assignedTo.name}</span></> : <span>Unassigned</span>}
           </div>
         </div>
       </CardHeader>

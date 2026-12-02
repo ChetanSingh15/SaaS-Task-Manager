@@ -53,8 +53,8 @@ export type TaskFormValues = z.infer<typeof taskFormSchema>;
 
 export const CreateTaskDialog = ({ project }: Props) => {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const workspaceId = useWorkspaceId();
+  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
 
   const form = useForm<TaskFormValues>({
@@ -77,9 +77,10 @@ export const CreateTaskDialog = ({ project }: Props) => {
 
       await createNewTask(data, project.id, workspaceId! as string);
 
+      setOpen(false);
+      form.reset();
       toast.success("New task created successfully");
       router.refresh();
-      form.reset();
     } catch (error) {
       console.log(error);
       toast.error("Failed to create task. Please try again");
@@ -89,7 +90,7 @@ export const CreateTaskDialog = ({ project }: Props) => {
   };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>Create Task</Button>
       </DialogTrigger>

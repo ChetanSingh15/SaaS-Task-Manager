@@ -40,13 +40,13 @@ import { Calendar } from "../ui/calendar";
 import { taskStats } from "@/utils";
 import { Textarea } from "../ui/textarea";
 import { toast } from "sonner";
-import { createNewTask, updateTask } from "@/app/actions/task";
+import { updateTask } from "@/app/actions/task";
 import { Task, TaskPriority, User } from "@/lib/generated/prisma";
 
 interface Props {
   project: ProjectProps;
   task: Task & {
-    assignedTo: User;
+    assignedTo: User | null;
   };
 }
 
@@ -54,7 +54,6 @@ export type TaskFormValues = z.infer<typeof taskFormSchema>;
 
 export const EditTaskDialog = ({ task, project }: Props) => {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const workspaceId = useWorkspaceId();
   const [pending, setPending] = useState(false);
 

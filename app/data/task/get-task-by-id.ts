@@ -1,58 +1,20 @@
 import { db } from "@/lib/db";
-import { userRequired } from "../user/is-User-Authenticated";
+import { getProjectMembers, requireProjectAccess } from "@/lib/project-access";
 
 export const getTaskById = async (
   taskId: string,
   workspaceId: string,
   projectId: string
 ) => {
-  const { user } = await userRequired();
+  await requireProjectAccess(projectId, workspaceId);
 
-  const isUserMember = await db.workspaceMember.findUnique({
-    where: {
-      userId_workspaceId: {
-        userId: user?.id as string,
-        workspaceId,
-      },
-    },
-  });
-
-  if (!isUserMember) throw new Error("You are not a member of this workspace");
-
-  const projectAccess = await db.projectAccess.findUnique({
-    where: {
-      workspaceMemberId_projectId: {
-        workspaceMemberId: isUserMember.id,
-        projectId,
-      },
-    },
-  });
-
-  if (!projectAccess) {
-    throw new Error("You are not allowed to view this project");
-  }
-
-  const [task, comments] = await Promise.all([
+  const [task, comments, members] = await Promise.all([
     db.task.findUnique({
-      where: { id: taskId },
+      where: { id: taskId, projectId },
       include: {
         assignedTo: { select: { id: true, name: true, image: true } },
-        attachments: { select: { id: true, name: true, url: true } },
-        project: {
-          include: {
-            projectAccess: {
-              include: {
-                workspaceMember: {
-                  include: {
-                    user: {
-                      select: { id: true, name: true, image: true },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+        attachments: true,
+        project: true,
       },
     }),
     db.comment.findMany({
@@ -60,13 +22,13 @@ export const getTaskById = async (
       include: { user: { select: { id: true, name: true, image: true } } },
       orderBy: { createdAt: "desc" },
     }),
+    getProjectMembers(workspaceId, projectId),
   ]);
 
+  if (!task) throw new Error("Task not found");
   const project = {
-    ...task?.project,
-    members: task?.project.projectAccess.map(
-      (access) => access.workspaceMember
-    ),
+    ...task.project,
+    members,
   };
 
   return {

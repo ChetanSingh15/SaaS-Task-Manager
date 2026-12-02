@@ -1,55 +1,28 @@
 import { db } from "@/lib/db";
-import { userRequired } from "../user/is-User-Authenticated"
 import { TaskStatus } from "@/lib/generated/prisma";
+import { getProjectMembers, requireProjectAccess } from "@/lib/project-access";
 
 
 export const getProjectDetails = async (workspaceId: string , projectId: string) => {
+    await requireProjectAccess(projectId, workspaceId);
     try {
-        const { user } = await userRequired();
         
-        const [isUserMember, totalWorkspaceMembers] = await Promise.all([
-            db.workspaceMember.findUnique({
-                where: {
-                    userId_workspaceId: {
-                        userId: user?.id as string,
-                        workspaceId
-                    },
-                },
-            }),
-            db.workspaceMember.count({
-                where: { workspaceId },
-            }),
-        ]);
-
-        if(!isUserMember){
-            throw new Error("Unauthorized to view project details.");
-        }
-
-        const [project,comments] = await Promise.all([
+        const [members, project, comments] = await Promise.all([
+            getProjectMembers(workspaceId, projectId),
             db.project.findUnique({
                 where: {
                     id: projectId,
                 },
                 include: {
-                    projectAccess: {
-                        include: {
-                            workspaceMember: {
-                                include: {
-                                    user: {
-                                        select: {name: true, id: true, image: true}
-                                    }
-                                }
-                            }
-                        }
-                    },
                     tasks: {
                         include: {
                             assignedTo: {
                                 select: {name: true, id: true, image: true}
                             },
                             project: {
-                                select: {name: true, id: true}
-                            }
+                                select: {name: true, id: true, workspaceId: true}
+                            },
+                            attachments: { select: { id: true } },
                         },
 
                     },
@@ -59,7 +32,8 @@ export const getProjectDetails = async (workspaceId: string , projectId: string)
                                 select: {name: true, id: true, image: true}
                             }
                         },
-                        orderBy: {createdAt: "desc"}
+                        orderBy: {createdAt: "desc"},
+                        take: 5,
                     }
 
                 }
@@ -69,7 +43,8 @@ export const getProjectDetails = async (workspaceId: string , projectId: string)
                 include: {
                     user: { select: { name: true, id: true, image: true } }
                 },
-                orderBy: {createdAt: "desc"}
+                orderBy: {createdAt: "desc"},
+                take: 5,
             })
         ]);
 
@@ -90,11 +65,10 @@ export const getProjectDetails = async (workspaceId: string , projectId: string)
         return {
             project: {
                 ...project,
-                members: project?.projectAccess?.map(access => access.workspaceMember)
+                members
             },
             tasks,
             activities: project?.activities,
-            totalWorkspaceMembers,
             comments
         }
     } catch (error) {

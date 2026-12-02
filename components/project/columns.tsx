@@ -13,18 +13,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Project } from "@/lib/generated/prisma";
+import { TaskStatus } from "@/lib/generated/prisma";
 
 export type TaskTableItem = {
   id: string;
-  name: string;
-  status: string;
+  title: string;
+  status: TaskStatus;
   dueDate: Date;
   assignedTo: {
     name: string;
-    image?: string;
-  };
-  project: Project;
+    image?: string | null;
+  } | null;
+  project: { id: string; name: string; workspaceId: string };
 };
 
 export const columns: ColumnDef<TaskTableItem>[] = [
@@ -82,9 +82,9 @@ export const columns: ColumnDef<TaskTableItem>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
-      const status = row.getValue("status") as string;
+      const status = row.getValue("status") as TaskStatus;
       return (
-        <Badge variant={status as any}>
+        <Badge variant={status}>
           {status === "IN_PROGRESS" ? "IN PROGRESS" : status}
         </Badge>
       );
@@ -172,10 +172,6 @@ export const columns: ColumnDef<TaskTableItem>[] = [
                   View Task
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                Delete Task
-                {/* <DeleteTask taskId={row.original.id} /> */}
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -250,9 +246,9 @@ export const myTaskColumns: ColumnDef<TaskTableItem>[] = [
       );
     },
     cell: ({ row }) => {
-      const status = row.getValue("status") as string;
+      const status = row.getValue("status") as TaskStatus;
       return (
-        <Badge variant={status as any}>
+        <Badge variant={status}>
           {status === "IN_PROGRESS" ? "IN PROGRESS" : status}
         </Badge>
       );
@@ -340,10 +336,6 @@ export const myTaskColumns: ColumnDef<TaskTableItem>[] = [
                 >
                   View Task
                 </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                delet
-                {/* <DeleteTask taskId={row.original.id} /> */}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

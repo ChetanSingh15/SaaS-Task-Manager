@@ -1,70 +1,33 @@
 import { getProjectDetails } from '@/app/data/project/get-projectDetails';
 import { ProjectDashboard } from '@/components/project/project-dashboard';
-import { ProjectKanban } from '@/components/project/project-kanban';
-import { ProjectTableContainer } from '@/components/project/project-table-container';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CommentProps, ProjectProps, ProjectTaskProps } from '@/utils/types';
-import Link from 'next/link';
+import { ProjectViewTabs } from '@/components/project/project-view-tabs';
+import { CommentProps, ProjectProps } from '@/utils/types';
 import React from 'react'
+import { notFound } from 'next/navigation';
 
 interface ProjectPageProps {
   params: Promise<{ workspaceId: string; projectId: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 
 const ProjectPage = async (props: ProjectPageProps) => {
   const { workspaceId , projectId } = await props.params;
-  const searchParams = await props.searchParams;
-
-
-  const { project, tasks, totalWorkspaceMembers, comments, activities } = await getProjectDetails(workspaceId, projectId)
+  const { project, tasks, comments, activities } = await getProjectDetails(workspaceId, projectId)
+  if (!project?.id || !tasks?.items || !activities || !comments) notFound();
 
   return (
     <div className='flex flex-col gap-6 pb-3'>
-      <Tabs 
-      defaultValue={(searchParams.view as string) || "dashboard"} 
-      className='w-full'>
-        <TabsList className='mb-4'>
-          <Link href="?view=dashboard">
-            <TabsTrigger
-            value='dashboard' className='px-1.5 md:px-3'
-            >
-              Dashboard
-            </TabsTrigger>
-          </Link>
-          <Link href="?view=table">
-            <TabsTrigger
-            value='table' className='px-1.5 md:px-3'
-            >
-              Table
-            </TabsTrigger>
-          </Link>
-          <Link href="?view=kanban">
-            <TabsTrigger
-            value='kanban' className='px-1.5 md:px-3'
-            >
-              Kanban
-            </TabsTrigger>
-          </Link>
-        </TabsList>
-
-        <TabsContent value='dashboard'>
-          <ProjectDashboard 
-          project= {project as unknown as ProjectProps}
-          tasks = {tasks as any}
-          activities = {activities!}
-          totalWorkspaceMembers = {totalWorkspaceMembers!}
-          comments = {comments as CommentProps[]} 
+      <ProjectViewTabs
+        dashboard={
+          <ProjectDashboard
+            project={project as unknown as ProjectProps}
+            tasks={tasks as React.ComponentProps<typeof ProjectDashboard>["tasks"]}
+            activities={activities}
+            comments={comments as CommentProps[]}
           />
-        </TabsContent>
-        <TabsContent value='table'>
-          <ProjectTableContainer projectId={projectId}/>
-        </TabsContent>
-        <TabsContent value='kanban'>
-          <ProjectKanban initialTasks={tasks?.items as unknown as ProjectTaskProps[]} />
-        </TabsContent>
-      </Tabs>
+        }
+        tasks={tasks.items}
+      />
     </div>
   )
 }

@@ -18,7 +18,7 @@ import { useRouter } from 'next/navigation';
 export type createWorkspaceDataType = z.infer<typeof workspaceSchema>
  
 
-export const CreateworkspaceForm = () => {
+export const CreateworkspaceForm = ({ cancelHref }: { cancelHref: string }) => {
     const [pending, setPending] = useState(false);
     const router = useRouter()
 
@@ -35,12 +35,18 @@ export const CreateworkspaceForm = () => {
       try {
         setPending(true);
         const {data: res} = await createNewWorkspace(data);
+        if (!res) {
+          toast.error("Could not create workspace");
+          return;
+        }
 
         toast.success("Workspace created successfully");
-        router.push(`/workspace/${res?.id as string}`)
+        router.push(`/workspace/${res.id}`)
       } catch (error) {
         console.log(error);
         toast.error("Something went wrong")
+      } finally {
+        setPending(false);
       }
     }
     return (
@@ -88,7 +94,7 @@ export const CreateworkspaceForm = () => {
               />
 
               <div className='flex flex-row items-center gap-4'>
-                <Button type="button" variant={"outline"} disabled={pending}>
+                <Button type="button" variant="outline" disabled={pending} onClick={() => router.replace(cancelHref)}>
                     Cancel
                 </Button>
                 <Button type="submit" disabled={pending} className="w-full">

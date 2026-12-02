@@ -7,6 +7,13 @@ export const getMyTasks = async () => {
   const tasks = await db.task.findMany({
     where: {
       assignedId: user?.id,
+      project: {
+        workspace: { members: { some: { userId: user.id } } },
+        OR: [
+          { workspace: { members: { some: { userId: user.id, acessLevel: "OWNER" } } } },
+          { projectAccess: { some: { hasAccess: true, workspaceMember: { userId: user.id } } } },
+        ],
+      },
     },
     include: {
       project: { select: { name: true, id: true, workspaceId: true } },

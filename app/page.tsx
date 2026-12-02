@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { RegisterLink, LoginLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import Image from "next/image";
 import Link from "next/link";
 
 export default async function Home() {
@@ -19,7 +18,7 @@ export default async function Home() {
             </p>
           </h1>
           <p className="mt-6 text-base lg:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Aliquid dignissimo Lorem ipsum dolor sit  iusto! 
+            Pick one task that matters today and take the first step.
           </p>
           <div className="flex items-center justify-center gap-4 mt-6">
             {
@@ -28,6 +27,8 @@ export default async function Home() {
                 <Link href={"/workspace"}>Go to Workspace</Link>
               </Button>
               </> : <>
+                <Button asChild><LoginLink>Log in</LoginLink></Button>
+                <Button asChild variant="outline"><RegisterLink>Sign up</RegisterLink></Button>
               </>
             }
           </div>

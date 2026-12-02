@@ -53,4 +53,4 @@ export const taskFormSchema = z.object({
       })
     )
     .optional(),
-});
+}).refine(data => data.dueDate >= data.startDate, { path: ["dueDate"], message: "Due date must be on or after the start date" });

@@ -1,18 +1,8 @@
 import { $Enums, AccessLevel, Comment, Task, TaskStatus, WorkspaceMember } from "@/lib/generated/prisma";
 
 
-export interface WorkspaceMembersProps extends WorkspaceMember{
-    user: {
-        id: string;
-        name: string;
-        email: string;
-        image?: string;
-    };
-    projectAccess: {
-        id: string;
-        hasAccess: boolean;
-        projectId: string;
-    }[];
+export interface WorkspaceMembersProps extends Pick<WorkspaceMember, "userId" | "acessLevel"> {
+    user: { name: string };
 }
 
 export interface ProjectProps {
@@ -46,15 +36,15 @@ export interface WorkspacesProps {
 }
 
 export interface CommentProps extends Comment {
-    user: {id: string; name: string; image: string }; 
+    user: {id: string; name: string; image: string | null };
 }
 
 export interface ProjectTaskProps extends Task {
   assignedTo: {
     id: string;
     name: string;
-    image?: string;
-  };
+    image?: string | null;
+  } | null;
   project: { id: string; name: string };
 }
 

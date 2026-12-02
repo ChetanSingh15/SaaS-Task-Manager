@@ -23,7 +23,7 @@ export const FileUpload = ({ value, onChange }: FileUploaderProps) => {
     <div>
       {value?.length > 0 && (
         <div className="flex flex-wrap gap-4 mb-4">
-          {value.map((file, index) => (
+          {value.map((file) => (
             <div
               key={file?.url}
               className="relative w-[200px] h-[200px] rounded-lg"

@@ -11,7 +11,7 @@ export const ProjectTableContainer = async ({
   const { tasks } = await getProjectById(projectId);
   return (
     <div className="p-0">
-      <ProjectTable tasks={tasks as any} />
+      <ProjectTable tasks={tasks} />
     </div>
   );
 };

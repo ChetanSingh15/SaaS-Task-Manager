@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
 import { userRequired } from "../user/is-User-Authenticated"
+import { cache } from "react";
 
 
 
-export const getUserWorkspaces = async () => {
+export const getUserWorkspaces = cache(async () => {
+    const {user} = await userRequired();
     try {
-        const {user} = await userRequired();
         const workspaces = await db.user.findUnique({
             where: {id: user?.id},
             include: {
@@ -36,4 +37,4 @@ export const getUserWorkspaces = async () => {
             status: 500
         }
     }
-}
+});

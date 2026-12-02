@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import {
   Card,
   CardHeader,
@@ -41,7 +40,6 @@ interface DataProps extends Workspace {
 
 export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
   const router = useRouter();
-  const [isLoading, setIsLoading] = React.useState(false);
   const [isPending, setIsPending] = React.useState(false);
   const { isOpen, confirm, handleConfirm, handleCancel, confirmationOptions } =
     useConfirmation();
@@ -79,9 +77,7 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
   };
 
   const handleInvitation = () => {
-    setIsLoading(true);
-    // Send invite email
-    // setIsLoading(false);
+    toast.info("Email invitations are not available yet.");
   };
 
   const copyInviteLink = () => {
