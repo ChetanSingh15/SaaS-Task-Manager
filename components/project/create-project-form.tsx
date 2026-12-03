@@ -49,12 +49,12 @@ export const CreateProjectForm = ({ workspaceMembers, currentUserId, triggerLabe
             await createNewProject(data)
             form.reset();
             setOpen(false);
-            toast.success("Project created successfully");
+            toast.success("Project created");
             router.refresh()
         } catch (error) {
             console.log(error);
 
-            toast.error("Something went wrong")
+            toast.error("Could not create the project. Please try again.");
         }finally{
             setPending(false)
         }
@@ -75,7 +75,7 @@ export const CreateProjectForm = ({ workspaceMembers, currentUserId, triggerLabe
             </DialogTrigger>
             <DialogContent className="max-h-[90dvh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle>Create New Project</DialogTitle>
+                        <DialogTitle>Create a project</DialogTitle>
                     </DialogHeader>
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
@@ -84,7 +84,7 @@ export const CreateProjectForm = ({ workspaceMembers, currentUserId, triggerLabe
                                 name="name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Project Name</FormLabel>
+                                        <FormLabel>Project name</FormLabel>
                                         <FormControl>
                                             <Input placeholder="Enter project name" {...field} />
                                         </FormControl>
@@ -98,11 +98,11 @@ export const CreateProjectForm = ({ workspaceMembers, currentUserId, triggerLabe
                                 name="description"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Description</FormLabel>
+                                        <FormLabel>Description (optional)</FormLabel>
                                         <FormControl>
                                             <Textarea
                                                 {...field}
-                                                placeholder="Project Description"
+                                                placeholder="What is this project for?"
                                                 className="resize-none"
                                             ></Textarea>
                                         </FormControl>
@@ -117,7 +117,7 @@ export const CreateProjectForm = ({ workspaceMembers, currentUserId, triggerLabe
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>
-                                                Project Access
+                                                Project access
                                             </FormLabel>
                                             <FormDescription className="text-xs text-muted-foreground mb-4">
                                                 Workspace owners and the project creator have access automatically.
@@ -163,7 +163,7 @@ export const CreateProjectForm = ({ workspaceMembers, currentUserId, triggerLabe
                                     Cancel
                                 </Button>
                                 <Button type="submit" disabled={pending} className="w-full">
-                                    Create Project
+                                    {pending ? "Creating project…" : "Create project"}
                                 </Button>
                             </div>
                         </form>

@@ -34,17 +34,17 @@ export const CreateworkspaceForm = ({ cancelHref }: { cancelHref: string }) => {
     const onSubmit = async (data: createWorkspaceDataType) => {
       try {
         setPending(true);
-        const {data: res} = await createNewWorkspace(data);
+        const { data: res, message } = await createNewWorkspace(data);
         if (!res) {
-          toast.error("Could not create workspace");
+          toast.error(message);
           return;
         }
 
-        toast.success("Workspace created successfully");
+        toast.success("Workspace created");
         router.push(`/workspace/${res.id}`)
       } catch (error) {
         console.log(error);
-        toast.error("Something went wrong")
+        toast.error("Could not create the workspace. Please try again.");
       } finally {
         setPending(false);
       }
@@ -53,9 +53,9 @@ export const CreateworkspaceForm = ({ cancelHref }: { cancelHref: string }) => {
     <div className="min-h-screen flex items-center justify-center bg-background">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Create New Workspace</CardTitle>
+          <CardTitle>Create a workspace</CardTitle>
           <CardDescription>
-            Setup a workspace for yourself and team
+            Give your projects and tasks a shared home.
           </CardDescription>
         </CardHeader>
 
@@ -67,7 +67,7 @@ export const CreateworkspaceForm = ({ cancelHref }: { cancelHref: string }) => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Workspace Name</FormLabel>
+                    <FormLabel>Workspace name</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter workspace name" {...field} />
                     </FormControl>
@@ -81,11 +81,11 @@ export const CreateworkspaceForm = ({ cancelHref }: { cancelHref: string }) => {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>Description (optional)</FormLabel>
                     <FormControl>
                       <Textarea
                         {...field}
-                        placeholder="Workspace Description"
+                        placeholder="What is this workspace for?"
                         className="resize-none"
                       ></Textarea>
                     </FormControl>
@@ -98,7 +98,7 @@ export const CreateworkspaceForm = ({ cancelHref }: { cancelHref: string }) => {
                     Cancel
                 </Button>
                 <Button type="submit" disabled={pending} className="w-full">
-                    Create Workspace
+                    {pending ? "Creating workspace…" : "Create workspace"}
                 </Button>
               </div>
             </form>

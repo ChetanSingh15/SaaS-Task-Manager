@@ -14,6 +14,7 @@ import { industryTypesList, roleList } from '@/utils';
 import { Textarea } from './ui/textarea';
 import { toast } from 'sonner';
 import { createUser } from '@/app/actions/user';
+import Image from "next/image";
 
 interface Props {
     name: string;
@@ -35,6 +36,7 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
             image: image || "",
             role: "",
             industryType: "",
+            country: "",
         }
     });
 
@@ -44,7 +46,9 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
         await createUser(data);
       } catch (error) {
         console.log(error);
-        toast.error("Something went wrong")
+        toast.error("Could not save your profile. Please try again.");
+      } finally {
+        setPending(false);
       }
     }
     return (
@@ -53,7 +57,7 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
         <CardHeader>
           <CardTitle>Welcome to Task Manager</CardTitle>
           <CardDescription>
-            Lorem ipsum dolor, sit amet consectetur adipisicing elit.
+            Complete your profile to get started with your first workspace.
           </CardDescription>
         </CardHeader>
 
@@ -65,7 +69,7 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>Full name</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter full name" {...field} />
                     </FormControl>
@@ -93,10 +97,12 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
                         {countryList.map((country) => (
                           <SelectItem key={country.code} value={country.name}>
                             <div className="flex flex-row items-center">
-                              <img
+                              <Image
                                 src={country.flag}
-                                alt={country.name}
-                                className="w-4 h-3"
+                                alt=""
+                                width={16}
+                                height={12}
+                                unoptimized
                               />
                               <p className="pl-2">{country.name}</p>
                             </div>
@@ -115,14 +121,14 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
                   name="industryType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Industry Type</FormLabel>
+                      <FormLabel>Industry</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select industry type" />
+                            <SelectValue placeholder="Select industry" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -142,7 +148,7 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
                   name="role"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Role at Organisation</FormLabel>
+                      <FormLabel>Work role</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -171,7 +177,7 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
                 name="about"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Bio</FormLabel>
+                    <FormLabel>Bio (optional)</FormLabel>
                     <FormControl>
                       <Textarea
                         {...field}
@@ -184,7 +190,7 @@ export const OnboardingForm = ({ name, email, image }: Props) => {
               />
 
               <Button type="submit" disabled={pending} className="w-full">
-                Submit
+                {pending ? "Saving profile…" : "Continue to workspace"}
               </Button>
             </form>
           </Form>

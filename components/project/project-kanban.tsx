@@ -3,23 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { taskStatusVariant } from "@/utils";
+import { taskStats, taskStatusVariant } from "@/utils";
 import { Separator } from "../ui/separator";
 import { toast } from "sonner";
 import { updateTaskPosition } from "@/app/actions/task";
-import { $Enums, TaskStatus } from "@/lib/generated/prisma";
+import type { TaskStatus } from "@/lib/generated/prisma";
 import { Column, ProjectTaskProps } from "@/utils/types";
 import { DragDropContext, Draggable, Droppable, DropResult } from "@hello-pangea/dnd"
 import { ProjectCard } from "./project-card";
-
-const COLUMN_TITLES: Record<$Enums.TaskStatus, string> = {
-  TODO: "To Do",
-  IN_PROGRESS: "In Progress",
-  COMPLETED: "Completed",
-  BLOCKED: "Blocked",
-  BACKLOG: "Backlog",
-  IN_REVIEW: "In Review",
-};
 
 export const ProjectKanban = ({
   initialTasks,
@@ -31,10 +22,10 @@ export const ProjectKanban = ({
   const [columns, setColumns] = useState<Column[]>([]);
 
   useEffect(() => {
-    const initialColumns: Column[] = Object.entries(COLUMN_TITLES).map(
-      ([status, title]) => ({
-        id: status as TaskStatus,
-        title,
+    const initialColumns: Column[] = taskStats.map(
+      ({ status, label }) => ({
+        id: status,
+        title: label,
         tasks: initialTasks
           .filter((task) => task.status === status)
           .sort((a, b) => a.position - b.position),

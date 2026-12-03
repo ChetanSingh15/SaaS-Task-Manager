@@ -30,12 +30,12 @@ export const TaskComment = ({ comments }: TaskCommentsProps) => {
 
       await postComment(workspaceId! as string, projectId, newComment);
 
-      toast.success("Comment posted successfully");
+      toast.success("Comment posted");
       setNewComment("");
       router.refresh();
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong");
+      toast.error("Could not post your comment. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -44,7 +44,7 @@ export const TaskComment = ({ comments }: TaskCommentsProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Comment</CardTitle>
+        <CardTitle>Project comments</CardTitle>
       </CardHeader>
 
       <CardContent className="space-y-6">
@@ -60,7 +60,7 @@ export const TaskComment = ({ comments }: TaskCommentsProps) => {
             disabled={isSubmitting || !newComment.trim()}
             onClick={handleSubmit}
           >
-            Post Comment
+            {isSubmitting ? "Posting…" : "Post comment"}
           </Button>
         </div>
 

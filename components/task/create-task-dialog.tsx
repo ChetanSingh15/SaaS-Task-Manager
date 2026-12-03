@@ -79,11 +79,11 @@ export const CreateTaskDialog = ({ project }: Props) => {
 
       setOpen(false);
       form.reset();
-      toast.success("New task created successfully");
+      toast.success("Task created");
       router.refresh();
     } catch (error) {
       console.log(error);
-      toast.error("Failed to create task. Please try again");
+      toast.error("Could not create the task. Please try again.");
     } finally {
       setPending(false);
     }
@@ -92,12 +92,12 @@ export const CreateTaskDialog = ({ project }: Props) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Create Task</Button>
+        <Button>Create task</Button>
       </DialogTrigger>
 
       <DialogContent className="overflow-y-scroll max-h-[80vh]">
         <DialogHeader>
-          <DialogTitle>Create Task</DialogTitle>
+          <DialogTitle>Create a task</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -109,7 +109,7 @@ export const CreateTaskDialog = ({ project }: Props) => {
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Task Title</FormLabel>
+                  <FormLabel>Task title</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter task title" {...field} />
                   </FormControl>
@@ -298,10 +298,10 @@ export const CreateTaskDialog = ({ project }: Props) => {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Description (optional)</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Add your description..."
+                      placeholder="Add details about the task"
                       {...field}
                       rows={4}
                     />
@@ -330,7 +330,7 @@ export const CreateTaskDialog = ({ project }: Props) => {
 
             <div className="flex justify-end space-x-2">
               <Button type="submit" disabled={pending}>
-                Submit
+                {pending ? "Creating task…" : "Create task"}
               </Button>
             </div>
           </form>

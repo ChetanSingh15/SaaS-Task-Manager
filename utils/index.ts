@@ -1,4 +1,4 @@
-import { TaskStatus } from "../lib/generated/prisma/client";
+import type { TaskStatus } from "../lib/generated/prisma/client";
 
 export const roleList = [
   "Designer",
@@ -26,46 +26,27 @@ export const industryTypesList = [
   "Others",
 ];
 
-export const taskStats = [
-  {
-    status: TaskStatus.TODO,
-    label: "TO DO",
-    color: "bg-blue-500",
-  },
-  {
-    status: TaskStatus.IN_PROGRESS,
-    label: "IN PROGRESS",
-    color: "bg-yellow-500",
-  },
-  {
-    status: TaskStatus.COMPLETED,
-    label: "COMPLETED",
-    color: "bg-green-500",
-  },
-  {
-    status: TaskStatus.BLOCKED,
-    label: "BLOCKED",
-    color: "bg-red-500",
-  },
-  {
-    status: TaskStatus.BACKLOG,
-    label: "BACKLOG",
-    color: "bg-gray-500",
-  },
-  {
-    status: TaskStatus.IN_REVIEW,
-    label: "IN REVIEW",
-    color: "bg-blue-500",
-  },
-];
+export const taskStatusLabels: Record<TaskStatus, string> = {
+  TODO: "To do",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
+  BLOCKED: "Blocked",
+  BACKLOG: "Backlog",
+  IN_REVIEW: "In review",
+};
+
+export const taskStats = (Object.keys(taskStatusLabels) as TaskStatus[]).map(status => ({
+  status,
+  label: taskStatusLabels[status],
+}));
 
 export const taskStatusVariant = {
-  [TaskStatus.BLOCKED]: "#ef4444",
-  [TaskStatus.TODO]: "#6366f1",
-  [TaskStatus.IN_PROGRESS]: "#f59e0b",
-  [TaskStatus.COMPLETED]: "#10b981",
-  [TaskStatus.BACKLOG]: "#ec4899",
-  [TaskStatus.IN_REVIEW]: "#a855f7",
+  BLOCKED: "#ef4444",
+  TODO: "#6366f1",
+  IN_PROGRESS: "#f59e0b",
+  COMPLETED: "#10b981",
+  BACKLOG: "#ec4899",
+  IN_REVIEW: "#a855f7",
   default: "#6366f1",
-};
+} satisfies Record<TaskStatus | "default", string>;
 

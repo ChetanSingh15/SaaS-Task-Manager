@@ -24,10 +24,9 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
 import { toast } from "sonner";
-import { Link, UserPlus } from "lucide-react";
 import { $Enums, Workspace } from "@/lib/generated/prisma";
 import { createWorkspaceDataType } from "./create-workspace-form";
-import { deleteWorkspace, resetWorkspaceInviteCode, updateWorkspace } from "@/app/actions/workspace";
+import { deleteWorkspace, updateWorkspace } from "@/app/actions/workspace";
 import { useConfirmation } from "@/hooks/use-delete";
 import { ConfirmationDialog } from "../confirmation-dialog";
 
@@ -43,7 +42,6 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
   const [isPending, setIsPending] = React.useState(false);
   const { isOpen, confirm, handleConfirm, handleCancel, confirmationOptions } =
     useConfirmation();
-  const [inviteEmail, setInviteEmail] = React.useState("");
 
   const form = useForm<createWorkspaceDataType>({
     resolver: zodResolver(workspaceSchema),
@@ -52,8 +50,6 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
       description: data.description || "",
     },
   });
-
-  const inviteLink = `${process.env.NEXT_PUBLIC_BASE_URL}/workspace-invite/${data.id}/join/${data.inviteCode}`;
 
   const handleOnSubmit = async (values: createWorkspaceDataType) => {
     try {
@@ -76,40 +72,11 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
     }
   };
 
-  const handleInvitation = () => {
-    toast.info("Email invitations are not available yet.");
-  };
-
-  const copyInviteLink = () => {
-    navigator.clipboard.writeText(inviteLink);
-    toast.success("Invite link has been copied to clipboard.");
-  };
-
-  const handleResetInvite = async () => {
-    try {
-      setIsPending(true);
-      await resetWorkspaceInviteCode(data.id);
-
-      router.refresh();
-      toast.success("Invite code reset successfully.");
-    } catch (error) {
-      if (error instanceof Error && error.message !== "NEXT_REDIRECT") {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again."
-        );
-      }
-    } finally {
-      setIsPending(false);
-    }
-  };
-
   const handleDelete = () => {
     confirm({
       title: "Delete Workspace",
       message:
-        "Are you sure you want to delete this workspace? This action cannot be undone.",
+        "This permanently deletes the workspace, its projects, and all their tasks.",
 
       onConfirm: async () => {
         try {
@@ -136,10 +103,7 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
     <div className="p-3 md:p-6 max-w-4xl w-full mx-auto space-y-6">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Workspace Settings</CardTitle>
-          <CardDescription>
-            Manage your workspace setting from here
-          </CardDescription>
+          <CardTitle>Workspace settings</CardTitle>
         </CardHeader>
 
         <CardContent>
@@ -153,7 +117,7 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Workspace Name</FormLabel>
+                    <FormLabel>Workspace name</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter workspace name" {...field} />
                     </FormControl>
@@ -167,7 +131,7 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Bio</FormLabel>
+                    <FormLabel>Description (optional)</FormLabel>
                     <FormControl>
                       <Textarea
                         {...field}
@@ -180,8 +144,8 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
               />
 
               <div className="flex flex-row items-center gap-4 justify-end">
-                <Button type="submit" disabled={isPending} className="">
-                  Save
+                <Button type="submit" disabled={isPending}>
+                  {isPending ? "Saving…" : "Save changes"}
                 </Button>
               </div>
             </form>
@@ -191,65 +155,8 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
 
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Invite Members</CardTitle>
-          <CardDescription>
-            Invite people to join your workspace
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-6">
-          <div className="flex gap-2">
-            <Input
-              placeholder="Enter email address"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-            />
-            <Button
-              type="button"
-              onClick={() => handleInvitation()}
-              disabled={isPending}
-              className=""
-            >
-              <UserPlus className="mr-2 h-4 w-4" />
-              Invite
-            </Button>
-          </div>
-
-          <div className="space-y-2">
-            <Input
-              placeholder="Enter email address"
-              value={inviteLink}
-              readOnly
-            />
-
-            <div className="flex  items-center justify-end mt-4 gap-2">
-              <Button
-                type="button"
-                variant={"outline"}
-                onClick={() => copyInviteLink()}
-              >
-                <Link className="mr-2 h-4 w-4" />
-                Copy
-              </Button>
-              <Button
-                type="button"
-                variant={"destructive"}
-                onClick={() => handleResetInvite()}
-                disabled={isPending}
-                className=""
-              >
-                <UserPlus className="mr-2 h-4 w-4" />
-                Reset
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="text-destructive">Danger Zone</CardTitle>
-          <CardDescription>Delete your entire workspace</CardDescription>
+          <CardTitle className="text-destructive">Delete workspace</CardTitle>
+          <CardDescription>Permanently remove this workspace, its projects, and its tasks.</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-6">
@@ -257,10 +164,9 @@ export const WorkspaceSettingsForm = ({ data }: { data: DataProps }) => {
             type="button"
             variant="destructive"
             disabled={isPending}
-            className="t"
             onClick={handleDelete}
           >
-            Delete Workspace
+            Delete workspace
           </Button>
         </CardContent>
       </Card>

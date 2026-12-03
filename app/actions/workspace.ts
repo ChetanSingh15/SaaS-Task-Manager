@@ -32,7 +32,7 @@ export const createNewWorkspace = async (data: createWorkspaceDataType) => {
         console.log(error);
         return {
             status: 500,
-            message: "An error occured while creating the workspace",
+            message: "Could not create the workspace. Please try again.",
         }
     }
 };

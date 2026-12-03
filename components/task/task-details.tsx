@@ -9,6 +9,7 @@ import Image from "next/image";
 import { File, Task, User } from "@/lib/generated/prisma";
 import { EditTaskDialog } from "./edit-task-dialog";
 import { DeleteResourceButton } from "../delete-resource-button";
+import { taskStatusLabels } from "@/utils";
 
 
 interface TaskProps {
@@ -47,7 +48,7 @@ export const TaskDetails = ({ task }: TaskProps) => {
           </div>
         </div>
       </CardHeader>
-      <Separator className="MY-3" />
+      <Separator className="my-3" />
 
       <CardContent className="space-y-6">
         <div>
@@ -58,11 +59,10 @@ export const TaskDetails = ({ task }: TaskProps) => {
         </div>
 
         <div>
-          <h4>Additional Details</h4>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-muted-foreground">Status</p>
-              <Badge variant={task.status}>{task.status}</Badge>
+              <Badge variant={task.status}>{taskStatusLabels[task.status]}</Badge>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Due Date</p>
@@ -87,7 +87,7 @@ export const TaskDetails = ({ task }: TaskProps) => {
               <div key={file.id} className="relative group cursor-pointer">
                 <Image
                   src={file.type === "PDF" ? "/pdf.png" : file.url }
-                  alt={"attachment "}
+                  alt={file.name}
                   width={80}
                   height={120}
                   className="w-full  h-48 object-contain rounded-lg"
@@ -95,7 +95,7 @@ export const TaskDetails = ({ task }: TaskProps) => {
 
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
                   <a href={file.url} target="_blank" rel="noopener noreferrer">
-                    <span className="text-white text-sm">View</span>
+                    <span className="text-white text-sm">Open attachment</span>
                   </a>
                 </div>
               </div>
@@ -104,7 +104,7 @@ export const TaskDetails = ({ task }: TaskProps) => {
 
           {task.attachments.length === 0 && (
             <div className="text-sm text-muted-foreground flex items-center h-20">
-              <p>No attachments found</p>
+              <p>No attachments yet.</p>
             </div>
           )}
         </div>

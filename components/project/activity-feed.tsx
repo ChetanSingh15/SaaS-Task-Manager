@@ -17,6 +17,10 @@ interface ActivityFeedProps {
 }
 
 export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
+  if (activities.length === 0) {
+    return <p className="text-sm text-muted-foreground">No project activity yet.</p>;
+  }
+
   return (
     <div className="space-y-4">
       {activities?.map((activity) => (

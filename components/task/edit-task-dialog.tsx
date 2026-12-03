@@ -77,12 +77,12 @@ export const EditTaskDialog = ({ task, project }: Props) => {
 
       await updateTask(task.id, data, project.id, workspaceId! as string);
 
-      toast.success("Task updated successfully");
+      toast.success("Task updated");
       router.refresh();
       form.reset();
     } catch (error) {
       console.log(error);
-      toast.error("Failed to create task. Please try again");
+      toast.error("Could not save your changes. Please try again.");
     } finally {
       setPending(false);
     }

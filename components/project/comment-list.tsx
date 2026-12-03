@@ -6,6 +6,10 @@ export interface CommentProps extends Comment {
   user: { id: string; name: string; image: string | null };
 }
 export const CommentList = ({ comments }: { comments: CommentProps[] }) => {
+  if (comments.length === 0) {
+    return <p className="text-sm text-muted-foreground">No comments yet.</p>;
+  }
+
   return (
     <div className="space-y-4">
       {comments?.map((comment) => (

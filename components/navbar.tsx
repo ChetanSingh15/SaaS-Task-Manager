@@ -1,5 +1,4 @@
 import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
-import { Bell } from "lucide-react";
 import { ProfileAvatar } from "./profile-avatar";
 import { Button } from "./ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
@@ -22,9 +21,6 @@ export const Navbar = ({ workspaceName, email, name, image }: Props) => {
       </div>
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-        <Button variant="ghost" size="icon" aria-label="Notifications">
-          <Bell />
-        </Button>
         <ModeToggle />
         <Popover>
           <PopoverTrigger asChild>
@@ -42,7 +38,7 @@ export const Navbar = ({ workspaceName, email, name, image }: Props) => {
 
             <Separator />
 
-            <LogoutLink>Sign Out</LogoutLink>
+            <LogoutLink>Sign out</LogoutLink>
           </PopoverContent>
         </Popover>
       </div>

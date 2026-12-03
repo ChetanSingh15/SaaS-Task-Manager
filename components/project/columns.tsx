@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { TaskStatus } from "@/lib/generated/prisma";
+import { taskStatusLabels } from "@/utils";
 
 export type TaskTableItem = {
   id: string;
@@ -85,7 +86,7 @@ export const columns: ColumnDef<TaskTableItem>[] = [
       const status = row.getValue("status") as TaskStatus;
       return (
         <Badge variant={status}>
-          {status === "IN_PROGRESS" ? "IN PROGRESS" : status}
+          {taskStatusLabels[status]}
         </Badge>
       );
     },
@@ -249,7 +250,7 @@ export const myTaskColumns: ColumnDef<TaskTableItem>[] = [
       const status = row.getValue("status") as TaskStatus;
       return (
         <Badge variant={status}>
-          {status === "IN_PROGRESS" ? "IN PROGRESS" : status}
+          {taskStatusLabels[status]}
         </Badge>
       );
     },

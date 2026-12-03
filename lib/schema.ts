@@ -5,10 +5,10 @@ export const userSchema = z.object({
         .min(2,"Name is required")
         .max(100,"Maximum is 100 characters"),
     about: z.string().optional(),
-    country: z.string().min(1,"country is required"),
-    industryType: z.string().min(1,"Industry is required"),
+    country: z.string().min(1,"Select your country"),
+    industryType: z.string().min(1,"Select your industry"),
     email: z.string().email("Invalid email address"),
-    role: z.string().min(1,"role is required"),
+    role: z.string().min(1,"Select your work role"),
     image: z.string().optional(),
 })
 
